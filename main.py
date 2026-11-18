@@ -166,11 +166,9 @@ def main(argv: list[str] | None = None) -> int:
         _print_result(result)
         return 0
 
-    try:
-        run_interactive()
-    except (KeyboardInterrupt, EOFError):
-        print("\nتم إنهاء البرنامج.")
-    return 0
+    from gui import launch_gui
+
+    return launch_gui()
 
 
 if __name__ == "__main__":
