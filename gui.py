@@ -1,4 +1,4 @@
-"""الواجهة الرسومية البسيطة لحاسبة نقاط الخبرة في ماين كرافت (PySide6)."""
+"""الواجهة الرسومية البسيطة لحاسبة XP ماين كرافت (PySide6)."""
 
 from __future__ import annotations
 
@@ -11,18 +11,15 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QFrame,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QMainWindow,
     QPushButton,
     QSpinBox,
-    QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
-from xp_calculator import calculate_minecraft_xp, minecraft_xp_to_next_level
+from xp_calculator import calculate_minecraft_xp
 
 MINECRAFT_THEME = """
 QMainWindow {
@@ -41,51 +38,42 @@ QFrame#CardPanel QLabel {
     border: none;
     background: transparent;
     color: #CBD5E1;
+    font-size: 13px;
 }
 QFrame#ResultCard {
     background-color: #18231B;
     border: 1px solid #2F5233;
     border-radius: 8px;
 }
+QFrame#ResultCard[negative="true"] {
+    background-color: #261A1B;
+    border: 1px solid #6B2D32;
+}
 QFrame#ResultCard QLabel {
     border: none;
     background: transparent;
 }
 QLabel#PageTitle {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     color: #F8FAFC;
 }
-QLabel#PageSubtitle {
-    font-size: 13px;
-    color: #94A3B8;
-}
 QLabel#ResultLabel {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     color: #94A3B8;
 }
 QLabel#ResultValue {
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 700;
     color: #74D12C;
+}
+QLabel#ResultValue[negative="true"] {
+    color: #F87171;
 }
 QLabel#ResultMeta {
     font-size: 12px;
     color: #94A3B8;
-}
-QLabel#HintLabel {
-    font-size: 12px;
-    color: #94A3B8;
-}
-QLabel#ErrorBanner {
-    background-color: #2B1719;
-    color: #FCA5A5;
-    border: 1px solid #7F1D1D;
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 13px;
-    font-weight: 600;
 }
 QSpinBox {
     background-color: #14181D;
@@ -105,7 +93,7 @@ QPushButton#PrimaryBtn {
     border-radius: 6px;
     font-size: 13px;
     font-weight: 700;
-    padding: 0 18px;
+    padding: 0 16px;
 }
 QPushButton#PrimaryBtn:hover {
     background-color: #84E03A;
@@ -117,49 +105,23 @@ QPushButton#SecondaryBtn {
     border-radius: 6px;
     font-size: 13px;
     font-weight: 600;
-    padding: 0 16px;
+    padding: 0 14px;
 }
 QPushButton#SecondaryBtn:hover {
     background-color: #262E37;
     border-color: #475569;
 }
-QTableWidget#BreakdownTable {
-    background-color: #1C2229;
-    alternate-background-color: #181D23;
-    border: 1px solid #2A333D;
-    border-radius: 8px;
-    color: #E2E8F0;
-    font-size: 13px;
-    outline: none;
-}
-QTableWidget#BreakdownTable::item {
-    padding: 6px 10px;
-    border-bottom: 1px solid #242C35;
-}
-QTableWidget#BreakdownTable::item:selected {
-    background-color: #243827;
-    color: #F8FAFC;
-}
-QHeaderView::section {
-    background-color: #181D23;
-    color: #94A3B8;
-    border: none;
-    border-bottom: 1px solid #2A333D;
-    padding: 0 10px;
-    font-size: 12px;
-    font-weight: 700;
-}
 """
 
 
 class MinecraftXpWindow(QMainWindow):
-    """النافذة الرئيسية البسيطة لحاسبة XP ماين كرافت."""
+    """النافذة البسيطة لحاسبة XP ماين كرافت."""
 
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("حاسبة XP ماين كرافت")
-        self.resize(500, 620)
-        self.setMinimumSize(440, 540)
+        self.resize(420, 350)
+        self.setMinimumSize(380, 320)
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
 
         self._setup_ui()
@@ -172,50 +134,23 @@ class MinecraftXpWindow(QMainWindow):
         self.setCentralWidget(root)
 
         layout = QVBoxLayout(root)
-        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(14)
 
-        # العنوان
         title = QLabel("حاسبة XP ماين كرافت")
         title.setObjectName("PageTitle")
-        subtitle = QLabel("أدخل مستواك الحالي والمستوى المطلوب لمعرفة نقاط الخبرة اللازمة")
-        subtitle.setObjectName("PageSubtitle")
         layout.addWidget(title)
-        layout.addWidget(subtitle)
 
-        # بطاقة الإدخال
         layout.addWidget(self._build_input_card())
-
-        # بطاقة النتيجة
         layout.addWidget(self._build_result_card())
-
-        # جدول المراحل
-        self.table = QTableWidget(0, 3)
-        self.table.setObjectName("BreakdownTable")
-        self.table.setHorizontalHeaderLabels(["من المستوى", "إلى المستوى", "النقاط المطلوبة"])
-        self.table.verticalHeader().setVisible(False)
-        self.table.verticalHeader().setDefaultSectionSize(36)
-        self.table.horizontalHeader().setFixedHeight(36)
-        self.table.setAlternatingRowColors(True)
-        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
-        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.setShowGrid(False)
-
-        header = self.table.horizontalHeader()
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        header.setMinimumSectionSize(100)
-
-        layout.addWidget(self.table, 1)
+        layout.addStretch(1)
 
     def _build_input_card(self) -> QFrame:
         """إنشاء بطاقة إدخال المستويات."""
         card = QFrame()
         card.setObjectName("CardPanel")
         card_layout = QVBoxLayout(card)
-        card_layout.setContentsMargins(18, 16, 18, 16)
+        card_layout.setContentsMargins(16, 14, 16, 14)
         card_layout.setSpacing(12)
 
         form = QFormLayout()
@@ -228,37 +163,20 @@ class MinecraftXpWindow(QMainWindow):
         self.current_level_input.setValue(0)
         self.current_level_input.valueChanged.connect(self._calculate)
 
-        self.current_xp_input = QSpinBox()
-        self.current_xp_input.setFixedHeight(36)
-        self.current_xp_input.setRange(0, 1_000_000_000)
-        self.current_xp_input.setValue(0)
-        self.current_xp_input.valueChanged.connect(self._calculate)
-
         self.target_level_input = QSpinBox()
         self.target_level_input.setFixedHeight(36)
         self.target_level_input.setRange(0, 10_000)
         self.target_level_input.setValue(30)
         self.target_level_input.valueChanged.connect(self._calculate)
 
-        self.bar_hint = QLabel("سعة شريط المستوى الحالي: 7 XP")
-        self.bar_hint.setObjectName("HintLabel")
-
         form.addRow("المستوى الحالي:", self.current_level_input)
-        form.addRow("XP الحالية في الشريط:", self.current_xp_input)
-        form.addRow("", self.bar_hint)
         form.addRow("المستوى المطلوب:", self.target_level_input)
         card_layout.addLayout(form)
-
-        self.error_banner = QLabel()
-        self.error_banner.setObjectName("ErrorBanner")
-        self.error_banner.setWordWrap(True)
-        self.error_banner.setVisible(False)
-        card_layout.addWidget(self.error_banner)
 
         btn_row = QHBoxLayout()
         btn_row.setSpacing(10)
 
-        self.calc_btn = QPushButton("احسب النقاط")
+        self.calc_btn = QPushButton("احسب")
         self.calc_btn.setObjectName("PrimaryBtn")
         self.calc_btn.setFixedHeight(36)
         self.calc_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -277,75 +195,64 @@ class MinecraftXpWindow(QMainWindow):
         return card
 
     def _build_result_card(self) -> QFrame:
-        """إنشاء بطاقة عرض النتيجة النهائية."""
-        card = QFrame()
-        card.setObjectName("ResultCard")
-        layout = QVBoxLayout(card)
-        layout.setContentsMargins(18, 14, 18, 14)
+        """إنشاء بطاقة عرض النتيجة."""
+        self.result_card = QFrame()
+        self.result_card.setObjectName("ResultCard")
+        layout = QVBoxLayout(self.result_card)
+        layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(4)
 
-        lbl = QLabel("النقاط المتبقية المطلوبة للوصول")
-        lbl.setObjectName("ResultLabel")
+        self.result_label = QLabel("النقاط المطلوبة")
+        self.result_label.setObjectName("ResultLabel")
 
         self.result_value = QLabel("0 XP")
         self.result_value.setObjectName("ResultValue")
 
-        self.result_meta = QLabel("إجمالي نقاط المستوى المطلوب: 0 XP")
+        self.result_meta = QLabel("")
         self.result_meta.setObjectName("ResultMeta")
 
-        layout.addWidget(lbl)
+        layout.addWidget(self.result_label)
         layout.addWidget(self.result_value)
         layout.addWidget(self.result_meta)
-        return card
+        return self.result_card
 
     def _reset_fields(self) -> None:
         """إرجاع القيم الافتراضية."""
         self.current_level_input.setValue(0)
-        self.current_xp_input.setValue(0)
         self.target_level_input.setValue(30)
         self._calculate()
 
     def _calculate(self) -> None:
-        """حساب النقاط وتحديث الواجهة."""
-        current_level = self.current_level_input.value()
-        current_xp = self.current_xp_input.value()
-        target_level = self.target_level_input.value()
-
-        next_bar_xp = minecraft_xp_to_next_level(current_level)
-        self.bar_hint.setText(f"سعة شريط المستوى {current_level}: {next_bar_xp:,} XP")
-
-        try:
-            result = calculate_minecraft_xp(
-                current_level=current_level,
-                target_level=target_level,
-                current_xp_in_bar=current_xp,
-            )
-        except ValueError as exc:
-            self.error_banner.setText(str(exc))
-            self.error_banner.setVisible(True)
-            return
-
-        self.error_banner.setVisible(False)
-        self.result_value.setText(f"{result.remaining_xp:,} XP")
-        self.result_meta.setText(
-            f"إجمالي نقاط المستوى {target_level}: {result.target_total_xp:,} XP  |  "
-            f"نقاطك الحالية: {result.current_total_xp:,} XP"
+        """حساب الفارق في XP وتحديث النتيجة."""
+        result = calculate_minecraft_xp(
+            current_level=self.current_level_input.value(),
+            target_level=self.target_level_input.value(),
         )
 
-        self.table.setRowCount(len(result.breakdown))
-        for row_idx, step in enumerate(result.breakdown):
-            from_item = QTableWidgetItem(str(step.from_level))
-            from_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+        diff = result.xp_difference
+        is_negative = diff < 0
 
-            to_item = QTableWidgetItem(str(step.to_level))
-            to_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+        if diff > 0:
+            self.result_label.setText("النقاط المطلوبة للوصول")
+            self.result_value.setText(f"+{diff:,} XP")
+        elif diff < 0:
+            self.result_label.setText("الفارق (تحويل سالب / نزول)")
+            self.result_value.setText(f"{diff:,} XP")
+        else:
+            self.result_label.setText("الفارق")
+            self.result_value.setText("0 XP")
 
-            xp_item = QTableWidgetItem(f"{step.xp_required:,} XP")
-            xp_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.result_card.setProperty("negative", is_negative)
+        self.result_value.setProperty("negative", is_negative)
+        self.result_card.style().unpolish(self.result_card)
+        self.result_card.style().polish(self.result_card)
+        self.result_value.style().unpolish(self.result_value)
+        self.result_value.style().polish(self.result_value)
 
-            self.table.setItem(row_idx, 0, from_item)
-            self.table.setItem(row_idx, 1, to_item)
-            self.table.setItem(row_idx, 2, xp_item)
+        self.result_meta.setText(
+            f"المستوى {result.current_level}: {result.current_total_xp:,} XP  |  "
+            f"المستوى {result.target_level}: {result.target_total_xp:,} XP"
+        )
 
 
 def launch_gui() -> int:

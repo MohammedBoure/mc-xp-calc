@@ -4,36 +4,14 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class LevelRequirement:
-    """يمثل نقاط الخبرة المطلوبة للانتقال من مستوى إلى المستوى التالي."""
-
-    from_level: int
-    to_level: int
-    xp_required: int
-
-
-@dataclass(frozen=True)
 class MinecraftXpResult:
-    """نتيجة حساب نقاط الخبرة في ماين كرافت."""
+    """نتيجة حساب الفارق في نقاط الخبرة بين مستويين في ماين كرافت."""
 
     current_level: int
     target_level: int
-    current_xp_in_bar: int
     current_total_xp: int
     target_total_xp: int
-    remaining_xp: int
-    breakdown: list[LevelRequirement]
-
-
-def minecraft_xp_to_next_level(level: int) -> int:
-    """حساب نقاط الخبرة المطلوبة للانتقال من المستوى الحالي إلى المستوى التالي في ماين كرافت."""
-    if level < 0:
-        raise ValueError("المستوى يجب أن يكون 0 أو أكبر.")
-    if level <= 15:
-        return 2 * level + 7
-    if level <= 30:
-        return 5 * level - 38
-    return 9 * level - 158
+    xp_difference: int
 
 
 def minecraft_total_xp(level: int) -> int:
@@ -50,45 +28,18 @@ def minecraft_total_xp(level: int) -> int:
 def calculate_minecraft_xp(
     current_level: int,
     target_level: int,
-    current_xp_in_bar: int = 0,
 ) -> MinecraftXpResult:
-    """حساب نقاط الخبرة المتبقية للوصول إلى المستوى المطلوب في ماين كرافت.
+    """حساب نقاط الخبرة المطلوبة (أو المفقودة عند النزول) بين مستويين في ماين كرافت."""
+    if current_level < 0 or target_level < 0:
+        raise ValueError("المستوى يجب أن يكون 0 أو أكبر.")
 
-    Args:
-        current_level: المستوى الحالي للاعب (>= 0).
-        target_level: المستوى المطلوب الوصول إليه (>= current_level).
-        current_xp_in_bar: النقاط المجمعة حالياً داخل شريط المستوى الحالي (>= 0).
-
-    Returns:
-        كائن MinecraftXpResult يحتوي على النقاط المطلوبة وتفاصيل المراحل.
-    """
-    if current_level < 0:
-        raise ValueError("المستوى الحالي يجب أن يكون 0 أو أكبر.")
-    if target_level < current_level:
-        raise ValueError("المستوى المطلوب يجب أن يكون أكبر من أو يساوي المستوى الحالي.")
-    if current_xp_in_bar < 0:
-        raise ValueError("نقاط الخبرة الحالية لا يمكن أن تكون سالبة.")
-
-    base_total = minecraft_total_xp(current_level)
-    current_total = base_total + current_xp_in_bar
+    current_total = minecraft_total_xp(current_level)
     target_total = minecraft_total_xp(target_level)
-    remaining = max(0, target_total - current_total)
-
-    breakdown = [
-        LevelRequirement(
-            from_level=lvl,
-            to_level=lvl + 1,
-            xp_required=minecraft_xp_to_next_level(lvl),
-        )
-        for lvl in range(current_level, target_level)
-    ]
 
     return MinecraftXpResult(
         current_level=current_level,
         target_level=target_level,
-        current_xp_in_bar=current_xp_in_bar,
         current_total_xp=current_total,
         target_total_xp=target_total,
-        remaining_xp=remaining,
-        breakdown=breakdown,
+        xp_difference=target_total - current_total,
     )
