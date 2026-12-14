@@ -1,15 +1,15 @@
-# حاسبة XP ماين كرافت (Minecraft Level XP Calculator)
+# Minecraft Level XP Calculator
 
-برنامج بسيط ومباشر بلغة بايثون وواجهة **PySide6** لحساب نقاط الخبرة (XP) بين مستويين في ماين كرافت (بما في ذلك التحويل السالب مثل من `30` إلى `17`).
+A simple, straightforward Python application with a **PySide6** GUI to calculate experience points (XP) between two levels in Minecraft (including negative differences, such as going from level `30` to `17`).
 
-## محتويات المجلد
+## Directory Contents
 
-- `main.py`: نقطة الدخول الرئيسية للبرنامج (تشغّل الواجهة الرسومية افتراضياً وتدعم سطر الأوامر).
-- `gui.py`: الواجهة الرسومية البسيطة (`PySide6`).
-- `xp_calculator.py`: وحدة حساب XP الرسمية في ماين كرافت لجميع المستويات (`0–16`، `17–31`، `32+`).
-- `README.md`: هذا الملف التوضيحي.
+- `main.py`: Main entry point for the application (launches the GUI by default and supports CLI mode).
+- `gui.py`: Simple PySide6 graphical user interface.
+- `xp_calculator.py`: Official Minecraft XP calculation module for all level ranges (`0–16`, `17–31`, `32+`).
+- `README.md`: This documentation file.
 
-## طريقة التشغيل
+## How to Run
 
 ```bash
 C:\Users\moham\AppData\Local\Programs\Python\Python314\python.exe main.py

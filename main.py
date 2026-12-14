@@ -1,4 +1,4 @@
-"""نقطة الدخول الرئيسية لحاسبة XP ماين كرافت."""
+"""Main entry point for the Minecraft XP Calculator."""
 
 import argparse
 import sys
@@ -7,27 +7,27 @@ from xp_calculator import MinecraftXpResult, calculate_minecraft_xp
 
 
 def _configure_utf8_io() -> None:
-    """ضمان دعم اللغة العربية في الطرفية على نظام ويندوز."""
+    """Ensure UTF-8 output encoding on Windows consoles."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
 
 def _print_result(result: MinecraftXpResult) -> None:
-    """طباعة النتيجة في سطر الأوامر."""
+    """Print the calculation result to the command line."""
     sign = "+" if result.xp_difference > 0 else ""
-    print(f"من المستوى {result.current_level} إلى {result.target_level}: {sign}{result.xp_difference:,} XP")
+    print(f"From level {result.current_level} to {result.target_level}: {sign}{result.xp_difference:,} XP")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """تحليل معاملات سطر الأوامر."""
-    parser = argparse.ArgumentParser(description="حاسبة نقاط الخبرة (XP) في ماين كرافت.")
-    parser.add_argument("--current-level", type=int, default=0, help="المستوى الحالي (افتراضي: 0)")
-    parser.add_argument("--target-level", type=int, help="المستوى المطلوب الوصول إليه")
+    """Parse command-line arguments."""
+    parser = argparse.ArgumentParser(description="Minecraft experience points (XP) calculator.")
+    parser.add_argument("--current-level", type=int, default=0, help="Current level (default: 0)")
+    parser.add_argument("--target-level", type=int, help="Target level to reach")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """نقطة الدخول الرئيسية للبرنامج."""
+    """Main entry point for the application."""
     _configure_utf8_io()
     args = parse_args(argv)
 
@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
                 target_level=args.target_level,
             )
         except ValueError as exc:
-            print(f"خطأ: {exc}", file=sys.stderr)
+            print(f"Error: {exc}", file=sys.stderr)
             return 1
         _print_result(result)
         return 0

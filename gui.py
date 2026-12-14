@@ -1,4 +1,4 @@
-"""الواجهة الرسومية البسيطة لحاسبة XP ماين كرافت (PySide6)."""
+"""Simple PySide6 GUI for the Minecraft XP Calculator."""
 
 from __future__ import annotations
 
@@ -115,20 +115,20 @@ QPushButton#SecondaryBtn:hover {
 
 
 class MinecraftXpWindow(QMainWindow):
-    """النافذة البسيطة لحاسبة XP ماين كرافت."""
+    """Main window for the Minecraft XP Calculator."""
 
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("حاسبة XP ماين كرافت")
+        self.setWindowTitle("Minecraft XP Calculator")
         self.resize(420, 350)
         self.setMinimumSize(380, 320)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
 
         self._setup_ui()
         self._calculate()
 
     def _setup_ui(self) -> None:
-        """بناء عناصر الواجهة."""
+        """Build the user interface widgets."""
         root = QWidget()
         root.setObjectName("CentralRoot")
         self.setCentralWidget(root)
@@ -137,7 +137,7 @@ class MinecraftXpWindow(QMainWindow):
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(14)
 
-        title = QLabel("حاسبة XP ماين كرافت")
+        title = QLabel("Minecraft XP Calculator")
         title.setObjectName("PageTitle")
         layout.addWidget(title)
 
@@ -146,7 +146,7 @@ class MinecraftXpWindow(QMainWindow):
         layout.addStretch(1)
 
     def _build_input_card(self) -> QFrame:
-        """إنشاء بطاقة إدخال المستويات."""
+        """Create the level input card."""
         card = QFrame()
         card.setObjectName("CardPanel")
         card_layout = QVBoxLayout(card)
@@ -155,7 +155,7 @@ class MinecraftXpWindow(QMainWindow):
 
         form = QFormLayout()
         form.setSpacing(10)
-        form.setLabelAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 
         self.current_level_input = QSpinBox()
         self.current_level_input.setFixedHeight(36)
@@ -169,20 +169,20 @@ class MinecraftXpWindow(QMainWindow):
         self.target_level_input.setValue(30)
         self.target_level_input.valueChanged.connect(self._calculate)
 
-        form.addRow("المستوى الحالي:", self.current_level_input)
-        form.addRow("المستوى المطلوب:", self.target_level_input)
+        form.addRow("Current Level:", self.current_level_input)
+        form.addRow("Target Level:", self.target_level_input)
         card_layout.addLayout(form)
 
         btn_row = QHBoxLayout()
         btn_row.setSpacing(10)
 
-        self.calc_btn = QPushButton("احسب")
+        self.calc_btn = QPushButton("Calculate")
         self.calc_btn.setObjectName("PrimaryBtn")
         self.calc_btn.setFixedHeight(36)
         self.calc_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.calc_btn.clicked.connect(self._calculate)
 
-        self.reset_btn = QPushButton("إعادة ضبط")
+        self.reset_btn = QPushButton("Reset")
         self.reset_btn.setObjectName("SecondaryBtn")
         self.reset_btn.setFixedHeight(36)
         self.reset_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -195,14 +195,14 @@ class MinecraftXpWindow(QMainWindow):
         return card
 
     def _build_result_card(self) -> QFrame:
-        """إنشاء بطاقة عرض النتيجة."""
+        """Create the result display card."""
         self.result_card = QFrame()
         self.result_card.setObjectName("ResultCard")
         layout = QVBoxLayout(self.result_card)
         layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(4)
 
-        self.result_label = QLabel("النقاط المطلوبة")
+        self.result_label = QLabel("XP Required")
         self.result_label.setObjectName("ResultLabel")
 
         self.result_value = QLabel("0 XP")
@@ -217,13 +217,13 @@ class MinecraftXpWindow(QMainWindow):
         return self.result_card
 
     def _reset_fields(self) -> None:
-        """إرجاع القيم الافتراضية."""
+        """Reset input fields to their default values."""
         self.current_level_input.setValue(0)
         self.target_level_input.setValue(30)
         self._calculate()
 
     def _calculate(self) -> None:
-        """حساب الفارق في XP وتحديث النتيجة."""
+        """Calculate the XP difference and update the result display."""
         result = calculate_minecraft_xp(
             current_level=self.current_level_input.value(),
             target_level=self.target_level_input.value(),
@@ -233,13 +233,13 @@ class MinecraftXpWindow(QMainWindow):
         is_negative = diff < 0
 
         if diff > 0:
-            self.result_label.setText("النقاط المطلوبة للوصول")
+            self.result_label.setText("XP Required to Reach Target")
             self.result_value.setText(f"+{diff:,} XP")
         elif diff < 0:
-            self.result_label.setText("الفارق (تحويل سالب / نزول)")
+            self.result_label.setText("Difference (Level Decrease)")
             self.result_value.setText(f"{diff:,} XP")
         else:
-            self.result_label.setText("الفارق")
+            self.result_label.setText("Difference")
             self.result_value.setText("0 XP")
 
         self.result_card.setProperty("negative", is_negative)
@@ -250,13 +250,13 @@ class MinecraftXpWindow(QMainWindow):
         self.result_value.style().polish(self.result_value)
 
         self.result_meta.setText(
-            f"المستوى {result.current_level}: {result.current_total_xp:,} XP  |  "
-            f"المستوى {result.target_level}: {result.target_total_xp:,} XP"
+            f"Level {result.current_level}: {result.current_total_xp:,} XP  |  "
+            f"Level {result.target_level}: {result.target_total_xp:,} XP"
         )
 
 
 def launch_gui() -> int:
-    """تشغيل التطبيق الرسومي."""
+    """Launch the GUI application."""
     app = QApplication.instance() or QApplication(sys.argv)
     app.setFont(QFont("Segoe UI", 10))
     app.setStyleSheet(MINECRAFT_THEME)

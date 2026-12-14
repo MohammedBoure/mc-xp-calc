@@ -1,11 +1,11 @@
-"""حاسبة نقاط الخبرة (XP) الرسمية للعبة ماين كرافت (Minecraft)."""
+"""Official Minecraft experience points (XP) calculator."""
 
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class MinecraftXpResult:
-    """نتيجة حساب الفارق في نقاط الخبرة بين مستويين في ماين كرافت."""
+    """Result of calculating the XP difference between two Minecraft levels."""
 
     current_level: int
     target_level: int
@@ -15,9 +15,9 @@ class MinecraftXpResult:
 
 
 def minecraft_total_xp(level: int) -> int:
-    """حساب إجمالي نقاط الخبرة التراكمية من المستوى 0 حتى المستوى المحدد."""
+    """Calculate cumulative total XP from level 0 up to the given level."""
     if level < 0:
-        raise ValueError("المستوى يجب أن يكون 0 أو أكبر.")
+        raise ValueError("Level must be 0 or greater.")
     if level <= 16:
         return level * level + 6 * level
     if level <= 31:
@@ -29,9 +29,9 @@ def calculate_minecraft_xp(
     current_level: int,
     target_level: int,
 ) -> MinecraftXpResult:
-    """حساب نقاط الخبرة المطلوبة (أو المفقودة عند النزول) بين مستويين في ماين كرافت."""
+    """Calculate the XP required (or lost when decreasing) between two Minecraft levels."""
     if current_level < 0 or target_level < 0:
-        raise ValueError("المستوى يجب أن يكون 0 أو أكبر.")
+        raise ValueError("Level must be 0 or greater.")
 
     current_total = minecraft_total_xp(current_level)
     target_total = minecraft_total_xp(target_level)
